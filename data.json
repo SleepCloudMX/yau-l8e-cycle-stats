@@ -1,0 +1,224 @@
+{
+  "n": 8,
+  "total": 40320,
+  "combos": [
+    {
+      "lengths": [
+        2
+      ],
+      "count": 28
+    },
+    {
+      "lengths": [
+        2,
+        2
+      ],
+      "count": 210
+    },
+    {
+      "lengths": [
+        2,
+        2,
+        2
+      ],
+      "count": 420
+    },
+    {
+      "lengths": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "count": 105
+    },
+    {
+      "lengths": [
+        2,
+        2,
+        3
+      ],
+      "count": 1680
+    },
+    {
+      "lengths": [
+        2,
+        2,
+        4
+      ],
+      "count": 1260
+    },
+    {
+      "lengths": [
+        2,
+        3
+      ],
+      "count": 1120
+    },
+    {
+      "lengths": [
+        2,
+        3,
+        3
+      ],
+      "count": 1120
+    },
+    {
+      "lengths": [
+        2,
+        4
+      ],
+      "count": 2520
+    },
+    {
+      "lengths": [
+        2,
+        5
+      ],
+      "count": 4032
+    },
+    {
+      "lengths": [
+        2,
+        6
+      ],
+      "count": 3360
+    },
+    {
+      "lengths": [
+        3
+      ],
+      "count": 112
+    },
+    {
+      "lengths": [
+        3,
+        3
+      ],
+      "count": 1120
+    },
+    {
+      "lengths": [
+        3,
+        4
+      ],
+      "count": 3360
+    },
+    {
+      "lengths": [
+        3,
+        5
+      ],
+      "count": 2688
+    },
+    {
+      "lengths": [
+        4
+      ],
+      "count": 420
+    },
+    {
+      "lengths": [
+        4,
+        4
+      ],
+      "count": 1260
+    },
+    {
+      "lengths": [
+        5
+      ],
+      "count": 1344
+    },
+    {
+      "lengths": [
+        6
+      ],
+      "count": 3360
+    },
+    {
+      "lengths": [
+        7
+      ],
+      "count": 5760
+    },
+    {
+      "lengths": [
+        8
+      ],
+      "count": 5040
+    }
+  ],
+  "cycleCounts": [
+    {
+      "k": 0,
+      "count": 1
+    },
+    {
+      "k": 1,
+      "count": 16064
+    },
+    {
+      "k": 2,
+      "count": 19670
+    },
+    {
+      "k": 3,
+      "count": 4480
+    },
+    {
+      "k": 4,
+      "count": 105
+    }
+  ],
+  "movedCounts": [
+    {
+      "m": 0,
+      "count": 1
+    },
+    {
+      "m": 2,
+      "count": 28
+    },
+    {
+      "m": 3,
+      "count": 112
+    },
+    {
+      "m": 4,
+      "count": 630
+    },
+    {
+      "m": 5,
+      "count": 2464
+    },
+    {
+      "m": 6,
+      "count": 7420
+    },
+    {
+      "m": 7,
+      "count": 14832
+    },
+    {
+      "m": 8,
+      "count": 14833
+    }
+  ],
+  "userExample": {
+    "lengths": [
+      2,
+      4
+    ],
+    "oneLine": [
+      3,
+      2,
+      1,
+      5,
+      8,
+      4,
+      7,
+      6
+    ]
+  }
+}

@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" id="themeColor" content="#f6f8fc" />
+<title>后八棱小循环分布 · n = 8</title>
+<script>
+(() => {
+  try {
+    const saved = localStorage.getItem("disjoint-circle-theme");
+    if (saved === "dark") {
+      document.documentElement.dataset.theme = "dark";
+      document.getElementById("themeColor").setAttribute("content", "#06080f");
+    }
+  } catch (error) {
+    // localStorage 不可用时保留默认浅色
+  }
+})();
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --bg: #f6f8fc;
+    --glow-a: rgba(14, 165, 233, 0.16);
+    --glow-b: rgba(99, 102, 241, 0.13);
+    --glow-c: rgba(20, 184, 166, 0.06);
+    --grid: rgba(15, 23, 42, 0.03);
+    --text: #0f172a;
+    --text-soft: #27364a;
+    --muted: #52617a;
+    --faint: #6b7a90;
+    --subtext: #6e7c92;
+    --caption: #64748b;
+    --faint-dim: #8a97aa;
+    --border: rgba(15, 23, 42, 0.08);
+    --border-strong: rgba(15, 23, 42, 0.16);
+    --surface-hover: rgba(15, 23, 42, 0.035);
+    --surface-active: rgba(15, 23, 42, 0.055);
+    --panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.78));
+    --kpi-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.82));
+    --chip-bg: rgba(255, 255, 255, 0.62);
+    --chip-text: #475569;
+    --track: rgba(15, 23, 42, 0.06);
+    --focus-ring: rgba(2, 132, 199, 0.5);
+    --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 22px 44px -30px rgba(15, 23, 42, 0.28);
+    --data-value: #334155;
+    --link: #0369a1;
+    --eyebrow: #0369a1;
+    --pulse: #0284c7;
+    --pulse-ring: rgba(2, 132, 199, 0.14);
+    --pulse-glow: rgba(2, 132, 199, 0.45);
+    --hero-a: #0284c7;
+    --hero-b: #4f46e5;
+    --hero-c: #7c3aed;
+    --accent-teal: #0f766e;
+    --accent-slate: #64748b;
+    --k0: #475569;
+    --k0-rgb: 71, 85, 105;
+    --k1: #0369a1;
+    --k1-rgb: 3, 105, 161;
+    --k2: #4f46e5;
+    --k2-rgb: 79, 70, 229;
+    --k3: #b45309;
+    --k3-rgb: 180, 83, 9;
+    --k4: #be123c;
+    --k4-rgb: 190, 18, 60;
+    --dot-glow: 0.18;
+    --moved-bar: linear-gradient(180deg, #0ea5e9, #0369a1);
+    --moved-glow: rgba(2, 132, 199, 0.14);
+    --note-bg: rgba(255, 255, 255, 0.55);
+    --note-text: #5c6c82;
+    --note-dot: #cbd5e1;
+    --code: #334155;
+    --footer: #8492a6;
+    --switch-track: #e9eef6;
+    --switch-knob: #ffffff;
+    --switch-knob-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+    --switch-active: #0369a1;
+    --switch-inactive: #94a3b8;
+    --selection: rgba(2, 132, 199, 0.16);
+    --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, "Liberation Mono", monospace;
+    --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  html { color-scheme: light; }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #06080f;
+    --glow-a: rgba(56, 189, 248, 0.16);
+    --glow-b: rgba(129, 140, 248, 0.14);
+    --glow-c: rgba(45, 212, 191, 0.05);
+    --grid: rgba(255, 255, 255, 0.022);
+    --text: #eaf1fb;
+    --text-soft: #dbe5f3;
+    --muted: #93a1b6;
+    --faint: #64748b;
+    --subtext: #718096;
+    --caption: #7b8aa0;
+    --faint-dim: #536278;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --surface-hover: rgba(255, 255, 255, 0.035);
+    --surface-active: rgba(255, 255, 255, 0.055);
+    --panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.048), rgba(255, 255, 255, 0.018));
+    --kpi-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+    --chip-bg: rgba(255, 255, 255, 0.03);
+    --chip-text: #a9b6c8;
+    --track: rgba(255, 255, 255, 0.055);
+    --focus-ring: rgba(125, 211, 252, 0.65);
+    --card-shadow: none;
+    --data-value: #c6d2e2;
+    --link: #7dd3fc;
+    --eyebrow: #7dd3fc;
+    --pulse: #38bdf8;
+    --pulse-ring: rgba(56, 189, 248, 0.12);
+    --pulse-glow: rgba(56, 189, 248, 0.8);
+    --hero-a: #7dd3fc;
+    --hero-b: #a5b4fc;
+    --hero-c: #c4b5fd;
+    --accent-teal: #2dd4bf;
+    --accent-slate: #64748b;
+    --k0: #64748b;
+    --k0-rgb: 100, 116, 139;
+    --k1: #38bdf8;
+    --k1-rgb: 56, 189, 248;
+    --k2: #818cf8;
+    --k2-rgb: 129, 140, 248;
+    --k3: #f59e0b;
+    --k3-rgb: 245, 158, 11;
+    --k4: #fb7185;
+    --k4-rgb: 251, 113, 133;
+    --dot-glow: 0.55;
+    --moved-bar: linear-gradient(180deg, #67e8f9, #0ea5e9 70%, rgba(14, 165, 233, 0.55));
+    --moved-glow: rgba(14, 165, 233, 0.18);
+    --note-bg: rgba(255, 255, 255, 0.02);
+    --note-text: #7f8ea4;
+    --note-dot: #3b4a60;
+    --code: #b9c6d8;
+    --footer: #46556b;
+    --switch-track: rgba(255, 255, 255, 0.06);
+    --switch-knob: #1e293b;
+    --switch-knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --switch-active: #7dd3fc;
+    --switch-inactive: #64748b;
+    --selection: rgba(56, 189, 248, 0.25);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: var(--sans);
+    background:
+      radial-gradient(1100px 580px at 8% -12%, var(--glow-a), transparent 62%),
+      radial-gradient(900px 520px at 92% -8%, var(--glow-b), transparent 60%),
+      radial-gradient(800px 600px at 50% 110%, var(--glow-c), transparent 65%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 18%, transparent 76%);
+    mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 18%, transparent 76%);
+  }
+
+  ::selection { background: var(--selection); }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    width: min(1200px, 100%);
+    margin: 0 auto;
+    padding: 56px 24px 64px;
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    flex-wrap: wrap;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--eyebrow);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pulse);
+    box-shadow: 0 0 0 4px var(--pulse-ring), 0 0 20px var(--pulse-glow);
+  }
+
+  .theme-switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 60px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--switch-track);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .theme-switch:hover { border-color: var(--border-strong); }
+
+  .theme-switch:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  .theme-option {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    color: var(--switch-inactive);
+    transform: translateY(-50%);
+    transition: color 0.25s ease;
+    pointer-events: none;
+  }
+
+  .theme-option svg { display: block; width: 13px; height: 13px; }
+
+  .theme-option.sun { left: 7px; }
+
+  .theme-option.moon { right: 7px; }
+
+  .theme-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--switch-knob);
+    box-shadow: var(--switch-knob-shadow);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+  }
+
+  html:not([data-theme="dark"]) .theme-option.sun { color: var(--switch-active); }
+
+  html[data-theme="dark"] .theme-option.moon { color: var(--switch-active); }
+
+  html[data-theme="dark"] .theme-knob { transform: translateX(30px); }
+
+  h1 {
+    margin: 18px 0 14px;
+    font-size: clamp(36px, 5.4vw, 54px);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+  }
+
+  .grad {
+    background: linear-gradient(105deg, var(--hero-a) 5%, var(--hero-b) 60%, var(--hero-c) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .lede {
+    max-width: 760px;
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--chip-bg);
+    color: var(--chip-text);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 34px 0 16px;
+  }
+
+  .kpi {
+    position: relative;
+    overflow: hidden;
+    padding: 18px 19px 16px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--kpi-bg);
+    box-shadow: var(--card-shadow);
+    animation: rise 0.55s ease both;
+  }
+
+  .kpi::before {
+    content: "";
+    position: absolute;
+    left: 19px;
+    right: 19px;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent 70%);
+    opacity: 0.55;
+  }
+
+  .kpi.accent-sky { --accent: var(--k1); }
+  .kpi.accent-indigo { --accent: var(--k2); }
+  .kpi.accent-teal { --accent: var(--accent-teal); }
+  .kpi.accent-slate { --accent: var(--accent-slate); }
+
+  .kpi:nth-child(2) { animation-delay: 0.05s; }
+  .kpi:nth-child(3) { animation-delay: 0.1s; }
+  .kpi:nth-child(4) { animation-delay: 0.15s; }
+
+  .kpi-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--faint);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .k-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .kpi-value {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    margin: 9px 0 5px;
+    font-family: var(--mono);
+    font-size: clamp(23px, 2.6vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-value .len-pill { width: 28px; height: 28px; border-radius: 8px; font-size: 14px; }
+
+  .kpi-note { color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+
+  .panel {
+    position: relative;
+    padding: 22px 22px 20px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--panel-bg);
+    box-shadow: var(--card-shadow);
+    animation: rise 0.55s 0.12s ease both;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .panel-head.compact { margin-bottom: 14px; }
+
+  h2 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .panel-sub { margin: 4px 0 0; color: var(--subtext); font-size: 11.5px; line-height: 1.5; }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.62fr) minmax(315px, 0.9fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .secondary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .detail-panel {
+    position: sticky;
+    top: 20px;
+    animation-delay: 0.18s;
+  }
+
+  .caption {
+    margin: 14px 2px 0;
+    color: var(--caption);
+    font-size: 11.5px;
+    line-height: 1.65;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 7px 12px;
+  }
+
+  .legend .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 10.5px;
+  }
+
+  .legend .legend-label { color: var(--faint-dim); }
+
+  .legend .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 2.5px;
+  }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 2px; }
+
+  .combo-row {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr) 82px 58px;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 6px 9px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .combo-row:hover { background: var(--surface-hover); }
+
+  .combo-row:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+
+  .combo-row.is-active {
+    background: var(--surface-active);
+    border-color: var(--border-strong);
+  }
+
+  .combo-pills { display: flex; align-items: center; gap: 3px; min-width: 0; }
+
+  .len-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    border: 1px solid var(--pill-border);
+    border-radius: 6px;
+    background: var(--pill-bg);
+    color: var(--pill);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .len-pill.k0 { --pill: var(--k0); --pill-bg: rgba(var(--k0-rgb), 0.11); --pill-border: rgba(var(--k0-rgb), 0.3); }
+  .len-pill.k1 { --pill: var(--k1); --pill-bg: rgba(var(--k1-rgb), 0.11); --pill-border: rgba(var(--k1-rgb), 0.3); }
+  .len-pill.k2 { --pill: var(--k2); --pill-bg: rgba(var(--k2-rgb), 0.11); --pill-border: rgba(var(--k2-rgb), 0.3); }
+  .len-pill.k3 { --pill: var(--k3); --pill-bg: rgba(var(--k3-rgb), 0.11); --pill-border: rgba(var(--k3-rgb), 0.3); }
+  .len-pill.k4 { --pill: var(--k4); --pill-bg: rgba(var(--k4-rgb), 0.11); --pill-border: rgba(var(--k4-rgb), 0.3); }
+
+  .combo-row.is-active .len-pill { border-color: var(--pill); }
+
+  .ex-tag {
+    margin-left: 3px;
+    padding: 1px 4px;
+    border: 1px solid rgba(var(--k1-rgb), 0.35);
+    border-radius: 4px;
+    color: var(--k1);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    line-height: 1.4;
+  }
+
+  .track {
+    height: 9px;
+    border-radius: 999px;
+    background: var(--track);
+    overflow: hidden;
+  }
+
+  .fill {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .fill.k1 {
+    background: linear-gradient(90deg, rgba(var(--k1-rgb), 0.28), rgba(var(--k1-rgb), 0.95));
+    box-shadow: 0 0 16px rgba(var(--k1-rgb), 0.2);
+  }
+
+  .fill.k2 {
+    background: linear-gradient(90deg, rgba(var(--k2-rgb), 0.28), rgba(var(--k2-rgb), 0.95));
+    box-shadow: 0 0 16px rgba(var(--k2-rgb), 0.2);
+  }
+
+  .fill.k3 {
+    background: linear-gradient(90deg, rgba(var(--k3-rgb), 0.28), rgba(var(--k3-rgb), 0.95));
+    box-shadow: 0 0 16px rgba(var(--k3-rgb), 0.2);
+  }
+
+  .fill.k4 {
+    background: linear-gradient(90deg, rgba(var(--k4-rgb), 0.28), rgba(var(--k4-rgb), 0.95));
+    box-shadow: 0 0 16px rgba(var(--k4-rgb), 0.2);
+  }
+
+  .combo-row.is-active .fill { filter: saturate(1.15) brightness(1.1); }
+
+  .pct {
+    text-align: right;
+    color: var(--data-value);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cnt {
+    text-align: right;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dot.k0 { background: var(--k0); box-shadow: 0 0 9px rgba(var(--k0-rgb), var(--dot-glow)); }
+  .dot.k1 { background: var(--k1); box-shadow: 0 0 9px rgba(var(--k1-rgb), var(--dot-glow)); }
+  .dot.k2 { background: var(--k2); box-shadow: 0 0 9px rgba(var(--k2-rgb), var(--dot-glow)); }
+  .dot.k3 { background: var(--k3); box-shadow: 0 0 9px rgba(var(--k3-rgb), var(--dot-glow)); }
+  .dot.k4 { background: var(--k4); box-shadow: 0 0 9px rgba(var(--k4-rgb), var(--dot-glow)); }
+
+  .detail-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .detail-pills .len-pill { width: 34px; height: 34px; border-radius: 9px; font-size: 16px; }
+
+  #detailBody { --detail-rgb: var(--k1-rgb); }
+
+  #detailBody[data-k="1"] { --detail-rgb: var(--k1-rgb); }
+  #detailBody[data-k="2"] { --detail-rgb: var(--k2-rgb); }
+  #detailBody[data-k="3"] { --detail-rgb: var(--k3-rgb); }
+  #detailBody[data-k="4"] { --detail-rgb: var(--k4-rgb); }
+
+  .detail-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 13px 0 16px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--chip-bg);
+    color: var(--muted);
+    font-size: 10.5px;
+  }
+
+  .badge.accent {
+    border-color: rgba(var(--detail-rgb), 0.3);
+    background: rgba(var(--detail-rgb), 0.09);
+    color: var(--text-soft);
+  }
+
+  .detail-pct {
+    font-family: var(--mono);
+    font-size: clamp(30px, 4vw, 38px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .detail-pct span {
+    margin-left: 2px;
+    color: var(--faint);
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+
+  .detail-count {
+    margin-top: 8px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+  }
+
+  .divider {
+    height: 1px;
+    margin: 18px 0;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  .mini-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    color: var(--faint);
+    font-size: 10.5px;
+    letter-spacing: 0.09em;
+  }
+
+  .mini-title .source {
+    color: var(--link);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .perm-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+
+  .pcell {
+    padding: 5px 0 4px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--chip-bg);
+    text-align: center;
+  }
+
+  .pcell i {
+    display: block;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 8px;
+    font-style: normal;
+    line-height: 1.2;
+  }
+
+  .pcell b {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .pcell.is-fixed { opacity: 0.34; }
+
+  .pcell:not(.is-fixed) {
+    border-color: rgba(var(--detail-rgb), 0.28);
+    background: rgba(var(--detail-rgb), 0.08);
+  }
+
+  .cycle-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+  .cycle-chip {
+    padding: 5px 8px;
+    border: 1px solid rgba(var(--detail-rgb), 0.24);
+    border-radius: 7px;
+    background: rgba(var(--detail-rgb), 0.08);
+    color: var(--text-soft);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .fixed-note { margin-top: 11px; color: var(--faint); font-size: 10.5px; line-height: 1.6; }
+
+  .fixed-note b { color: var(--text-soft); font-weight: 500; font-family: var(--mono); }
+
+  .detail-hint {
+    margin-top: 14px;
+    padding-top: 11px;
+    border-top: 1px dashed var(--border);
+    color: var(--faint);
+    font-size: 10.5px;
+    line-height: 1.65;
+  }
+
+  .donut-wrap { display: flex; align-items: center; gap: 20px; }
+
+  .donut { position: relative; flex: 0 0 170px; width: 170px; aspect-ratio: 1; }
+
+  .donut svg { display: block; width: 100%; height: 100%; }
+
+  .donut-track { fill: none; stroke: var(--track); stroke-width: 20; }
+
+  .donut-seg { fill: none; stroke-width: 20; }
+
+  .donut-seg.k0 { stroke: var(--k0); }
+  .donut-seg.k1 { stroke: var(--k1); }
+  .donut-seg.k2 { stroke: var(--k2); }
+  .donut-seg.k3 { stroke: var(--k3); }
+  .donut-seg.k4 { stroke: var(--k4); }
+
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .donut-center strong {
+    font-family: var(--mono);
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .donut-center span { color: var(--faint); font-size: 9.5px; letter-spacing: 0.03em; }
+
+  .donut-legend {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .donut-legend li { display: flex; align-items: center; gap: 9px; }
+
+  .donut-legend .dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+  }
+
+  .lg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+
+  .lg-main b { color: var(--text-soft); font-size: 11.5px; font-weight: 500; }
+
+  .lg-main small { color: var(--faint); font-family: var(--mono); font-size: 9.5px; }
+
+  .lg-pct {
+    color: var(--data-value);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .col-chart { display: flex; align-items: flex-end; gap: 6px; padding-top: 4px; }
+
+  .mcol {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .mplot {
+    position: relative;
+    width: 100%;
+    height: 150px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mbar {
+    width: min(40px, 72%);
+    border-radius: 7px 7px 2px 2px;
+    background: var(--moved-bar);
+    box-shadow: 0 0 18px var(--moved-glow);
+  }
+
+  .mval {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 9px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mcat { margin-top: 7px; color: var(--muted); font-family: var(--mono); font-size: 10.5px; }
+
+  .mcnt { margin-top: 2px; color: var(--faint); font-family: var(--mono); font-size: 8.5px; }
+
+  .notes {
+    margin-top: 16px;
+    padding: 22px 24px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--note-bg);
+    animation: rise 0.55s 0.24s ease both;
+  }
+
+  .notes h2 { color: var(--text-soft); font-size: 13px; letter-spacing: 0.06em; }
+
+  .notes ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px 30px;
+    margin: 13px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notes li {
+    position: relative;
+    padding-left: 14px;
+    color: var(--note-text);
+    font-size: 12px;
+    line-height: 1.75;
+  }
+
+  .notes li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--note-dot);
+  }
+
+  .notes .mono { color: var(--code); }
+
+  .notes sup { font-size: 0.72em; }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 2px 0;
+    color: var(--footer);
+    font-size: 10.5px;
+    font-family: var(--mono);
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  @media (max-width: 1040px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .main-grid { grid-template-columns: 1fr; }
+    .detail-panel { position: static; }
+    .secondary-grid { grid-template-columns: 1fr; }
+    .donut-wrap { justify-content: center; }
+    .notes ul { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 700px) {
+    .wrap { padding: 38px 16px 48px; }
+    .kpis { gap: 10px; }
+    .kpi { padding: 14px 14px 13px; }
+    .kpi-value { min-height: 32px; font-size: 22px; }
+    .panel { padding: 18px 16px 16px; border-radius: 16px; }
+    .panel-head { flex-direction: column; gap: 10px; }
+    .combo-row {
+      grid-template-columns: 102px minmax(0, 1fr) 76px;
+      gap: 9px;
+      padding: 6px 7px;
+    }
+    .cnt { display: none; }
+    .pct { font-size: 10.5px; }
+    .legend { justify-content: flex-start; }
+    .donut-wrap { flex-direction: column; gap: 14px; }
+    .donut-legend { width: 100%; }
+    .mval { font-size: 8px; }
+    .mval .sign { display: none; }
+    .mcnt { font-size: 7.5px; }
+    .notes { padding: 18px 16px; }
+    .foot { flex-direction: column; gap: 6px; }
+  }
+
+  @media (max-width: 430px) {
+    .kpis { grid-template-columns: 1fr; }
+    .combo-row { grid-template-columns: 96px minmax(0, 1fr) 70px; }
+    .len-pill { width: 20px; height: 20px; font-size: 11px; }
+    .col-chart { gap: 3px; }
+    .mval { font-size: 7.5px; }
+    .mcnt { display: none; }
+    .notes li { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="eyebrow"><span class="pulse"></span>4×4 Yau · Last 8 Edges</div>
+      <button
+        class="theme-switch"
+        id="themeToggle"
+        type="button"
+        role="switch"
+        aria-checked="false"
+        aria-label="深色主题"
+        title="切换到深色主题"
+      >
+        <span class="theme-option sun" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+        </span>
+        <span class="theme-option moon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+          </svg>
+        </span>
+        <span class="theme-knob" aria-hidden="true"></span>
+      </button>
+    </div>
+    <h1>后八棱<span class="grad">小循环</span>分布</h1>
+    <p class="lede">把后八棱看作 8 个元素的随机排列。长度为 1 的循环（已归位）忽略不计，统计其余循环的长度组合与数量。</p>
+    <div class="chips">
+      <span class="chip">n = 8</span>
+      <span class="chip">8! = 40,320 种排列</span>
+      <span class="chip">均匀随机</span>
+      <span class="chip">精确枚举 + 公式复核</span>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="关键指标">
+    <article class="kpi accent-sky">
+      <div class="kpi-label"><span class="k-dot"></span>最常见长度组合</div>
+      <div class="kpi-value" id="kpiComboValue">—</div>
+      <div class="kpi-note" id="kpiComboNote">—</div>
+    </article>
+    <article class="kpi accent-indigo">
+      <div class="kpi-label"><span class="k-dot"></span>最常见小循环数</div>
+      <div class="kpi-value" id="kpiCycleValue">—</div>
+      <div class="kpi-note" id="kpiCycleNote">—</div>
+    </article>
+    <article class="kpi accent-teal">
+      <div class="kpi-label"><span class="k-dot"></span>至少 2 个小循环</div>
+      <div class="kpi-value" id="kpiAtLeast2Value">—</div>
+      <div class="kpi-note" id="kpiAtLeast2Note">—</div>
+    </article>
+    <article class="kpi accent-slate">
+      <div class="kpi-label"><span class="k-dot"></span>无小循环 · 恒等</div>
+      <div class="kpi-value" id="kpiIdentityValue">—</div>
+      <div class="kpi-note" id="kpiIdentityNote">—</div>
+    </article>
+  </section>
+
+  <div class="main-grid">
+    <section class="panel chart-panel">
+      <div class="panel-head">
+        <div>
+          <h2>长度组合分布</h2>
+          <p class="panel-sub">21 种非空组合 · 按出现概率降序</p>
+        </div>
+        <div class="legend" id="comboLegend"></div>
+      </div>
+      <div class="bar-chart" id="comboBars"></div>
+      <p class="caption">条形长度 = 排列数占比；右侧为精确概率。恒等排列不在图中（1 / 40,320）。点击任意一行查看排列数与循环分解。</p>
+    </section>
+
+    <aside class="panel detail-panel">
+      <div class="panel-head compact">
+        <div>
+          <h2>组合详情</h2>
+          <p class="panel-sub">点击组合行切换</p>
+        </div>
+      </div>
+      <div id="detailBody" aria-live="polite"></div>
+    </aside>
+  </div>
+
+  <div class="secondary-grid">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>小循环数量分布</h2>
+          <p class="panel-sub">长度 ≥ 2 的循环个数 k</p>
+        </div>
+      </div>
+      <div class="donut-wrap">
+        <div class="donut">
+          <svg id="donut" viewBox="0 0 200 200" aria-hidden="true"></svg>
+          <div class="donut-center">
+            <strong id="donutAvg">—</strong>
+            <span>平均小循环数</span>
+          </div>
+        </div>
+        <ul class="donut-legend" id="donutLegend"></ul>
+      </div>
+      <p class="caption">0 个仅对应恒等排列（全部归位）；4 个 = 四个二循环，是理论最大值。</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>参与循环的棱块数</h2>
+          <p class="panel-sub">m = 小循环长度之和 = 未归位棱块数</p>
+        </div>
+      </div>
+      <div class="col-chart" id="movedChart"></div>
+      <p class="caption">m = 0 为恒等排列；m = 1 不可能。m = 8 即错排：8 个棱块全部不在原位，共 14,833 种（36.7882%）。</p>
+    </section>
+  </div>
+
+  <section class="notes">
+    <h2>口径与校验</h2>
+    <ul>
+      <li>模型：8 个棱块的排列等概率，样本空间 8! = 40,320。</li>
+      <li>小循环 = 长度 ≥ 2 的循环；长度为 1 的循环表示棱块已归位，不计入长度组合，也不计为小循环。</li>
+      <li>组合按长度升序书写。你的例子 <span class="mono">3 2 1 5 8 4 7 6</span> → <span class="mono">(1 3)(4 5 8 6)</span> → 组合 <span class="mono">2 · 4</span>，概率 6.2500%（2,520 / 40,320 = 1/16）。</li>
+      <li>每个组合的枚举计数都与闭式公式 <span class="mono">n! / (m₁! · ∏ k<sup>mₖ</sup> mₖ!)</span> 核对一致。</li>
+      <li>读法：单一组合最可能是 <span class="mono">7</span>（14.2857%），但按小循环个数看，恰好 <span class="mono">2</span> 个最可能（48.7847%）。</li>
+      <li>适用范围：n = 8。84 法不属于此模型；高阶魔方可以拆成多个独立的后八棱问题，无需改变统计口径。</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <span>Yau 后八棱 · 小循环统计</span>
+    <span>n = 8 · 40,320 permutations</span>
+  </footer>
+</div>
+
+<script>
+const DATA = {"n":8,"total":40320,"combos":[{"lengths":[2],"count":28},{"lengths":[2,2],"count":210},{"lengths":[2,2,2],"count":420},{"lengths":[2,2,2,2],"count":105},{"lengths":[2,2,3],"count":1680},{"lengths":[2,2,4],"count":1260},{"lengths":[2,3],"count":1120},{"lengths":[2,3,3],"count":1120},{"lengths":[2,4],"count":2520},{"lengths":[2,5],"count":4032},{"lengths":[2,6],"count":3360},{"lengths":[3],"count":112},{"lengths":[3,3],"count":1120},{"lengths":[3,4],"count":3360},{"lengths":[3,5],"count":2688},{"lengths":[4],"count":420},{"lengths":[4,4],"count":1260},{"lengths":[5],"count":1344},{"lengths":[6],"count":3360},{"lengths":[7],"count":5760},{"lengths":[8],"count":5040}],"cycleCounts":[{"k":0,"count":1},{"k":1,"count":16064},{"k":2,"count":19670},{"k":3,"count":4480},{"k":4,"count":105}],"movedCounts":[{"m":0,"count":1},{"m":2,"count":28},{"m":3,"count":112},{"m":4,"count":630},{"m":5,"count":2464},{"m":6,"count":7420},{"m":7,"count":14832},{"m":8,"count":14833}],"userExample":{"lengths":[2,4],"oneLine":[3,2,1,5,8,4,7,6]}};
+const N = DATA.n;
+const TOTAL = DATA.total;
+const fmt = new Intl.NumberFormat("en-US");
+
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const percentOf = (count) => ((count / TOTAL) * 100).toFixed(4);
+const percentWithUnit = (count) => `${percentOf(count)}%`;
+const fractionOf = (count) => {
+  const g = gcd(count, TOTAL);
+  return `${count / g}/${TOTAL / g}`;
+};
+const compareArrays = (a, b) => {
+  const length = Math.min(a.length, b.length);
+  for (let i = 0; i < length; i += 1) {
+    if (a[i] !== b[i]) return a[i] - b[i];
+  }
+  return a.length - b.length;
+};
+const sameLengths = (a, b) =>
+  a.length === b.length && a.every((value, index) => value === b[index]);
+
+const combos = [...DATA.combos].sort(
+  (a, b) =>
+    b.count - a.count ||
+    a.lengths.length - b.lengths.length ||
+    compareArrays(a.lengths, b.lengths)
+);
+
+function cycleLengthsOf(perm) {
+  const seen = Array(N).fill(false);
+  const lengths = [];
+  for (let start = 0; start < N; start += 1) {
+    if (seen[start]) continue;
+    let length = 0;
+    let node = start;
+    while (!seen[node]) {
+      seen[node] = true;
+      node = perm[node] - 1;
+      length += 1;
+    }
+    if (length > 1) lengths.push(length);
+  }
+  return lengths.sort((a, b) => a - b);
+}
+
+function cyclesOf(perm) {
+  const seen = Array(N).fill(false);
+  const cycles = [];
+  for (let start = 0; start < N; start += 1) {
+    if (seen[start]) continue;
+    const cycle = [];
+    let node = start;
+    while (!seen[node]) {
+      seen[node] = true;
+      cycle.push(node + 1);
+      node = perm[node] - 1;
+    }
+    cycles.push(cycle);
+  }
+  return cycles;
+}
+
+function pills(lengths) {
+  const k = lengths.length;
+  return lengths.map((length) => `<span class="len-pill k${k}">${length}</span>`).join("");
+}
+
+function exampleFor(lengths) {
+  const user = DATA.userExample;
+  if (
+    user &&
+    sameLengths(lengths, user.lengths) &&
+    sameLengths(cycleLengthsOf(user.oneLine), lengths)
+  ) {
+    return { oneLine: [...user.oneLine], fromUser: true };
+  }
+  const perm = Array.from({ length: N }, (_, index) => index + 1);
+  let start = 1;
+  for (const length of lengths) {
+    for (let i = 0; i < length; i += 1) {
+      perm[start - 1 + i] = start + ((i + 1) % length);
+    }
+    start += length;
+  }
+  return { oneLine: perm, fromUser: false };
+}
+
+function renderKpis() {
+  const topCombo = combos[0];
+  const topCycle = [...DATA.cycleCounts].sort((a, b) => b.count - a.count)[0];
+  const atLeastTwo = DATA.cycleCounts
+    .filter((entry) => entry.k >= 2)
+    .reduce((sum, entry) => sum + entry.count, 0);
+  const identity = DATA.cycleCounts.find((entry) => entry.k === 0)?.count ?? 0;
+
+  document.getElementById("kpiComboValue").innerHTML = pills(topCombo.lengths);
+  document.getElementById("kpiComboNote").textContent =
+    `${fmt.format(topCombo.count)} 种 · ${percentWithUnit(topCombo.count)}`;
+  document.getElementById("kpiCycleValue").textContent = `${topCycle.k} 个`;
+  document.getElementById("kpiCycleNote").textContent =
+    `${fmt.format(topCycle.count)} 种 · ${percentWithUnit(topCycle.count)}`;
+  document.getElementById("kpiAtLeast2Value").textContent = percentWithUnit(atLeastTwo);
+  document.getElementById("kpiAtLeast2Note").textContent =
+    `${fmt.format(atLeastTwo)} / ${fmt.format(TOTAL)} 种排列`;
+  document.getElementById("kpiIdentityValue").textContent = percentWithUnit(identity);
+  document.getElementById("kpiIdentityNote").textContent =
+    `${fmt.format(identity)} / ${fmt.format(TOTAL)} 种 · 全部归位`;
+}
+
+function renderComboLegend() {
+  const cycleNumbers = [...new Set(DATA.combos.map((combo) => combo.lengths.length))].sort(
+    (a, b) => a - b
+  );
+  document.getElementById("comboLegend").innerHTML =
+    `<span class="item legend-label">小循环数</span>` +
+    cycleNumbers
+      .map(
+        (k) =>
+          `<span class="item"><span class="dot k${k}"></span>${k} 个</span>`
+      )
+      .join("");
+}
+
+const comboRows = [];
+
+function renderComboChart() {
+  const root = document.getElementById("comboBars");
+  const max = combos[0].count;
+  const widths = [];
+
+  combos.forEach((combo, index) => {
+    const k = combo.lengths.length;
+    const isUserExample =
+      DATA.userExample && sameLengths(combo.lengths, DATA.userExample.lengths);
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "combo-row";
+    row.setAttribute("aria-pressed", "false");
+    row.setAttribute(
+      "aria-label",
+      `长度组合 ${combo.lengths.join(" ")}，概率 ${percentWithUnit(combo.count)}`
+    );
+    row.innerHTML = `
+      <span class="combo-pills">
+        ${pills(combo.lengths)}
+        ${isUserExample ? `<span class="ex-tag" title="你给出的示例属于此组合">例</span>` : ""}
+      </span>
+      <span class="track" aria-hidden="true"><span class="fill k${k}"></span></span>
+      <span class="pct">${percentWithUnit(combo.count)}</span>
+      <span class="cnt">${fmt.format(combo.count)}</span>
+    `;
+    row.addEventListener("click", () => selectCombo(index));
+    root.appendChild(row);
+    comboRows.push(row);
+    widths.push((combo.count / max) * 100);
+  });
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      comboRows.forEach((row, index) => {
+        row.querySelector(".fill").style.width = `${widths[index]}%`;
+      });
+    });
+  });
+
+  selectCombo(0);
+}
+
+function renderDetail(combo) {
+  const k = combo.lengths.length;
+  const moved = combo.lengths.reduce((sum, value) => sum + value, 0);
+  const example = exampleFor(combo.lengths);
+  const cycles = cyclesOf(example.oneLine);
+  const nontrivial = cycles.filter((cycle) => cycle.length > 1);
+  const fixed = cycles
+    .filter((cycle) => cycle.length === 1)
+    .map((cycle) => cycle[0]);
+
+  const container = document.getElementById("detailBody");
+  container.dataset.k = String(k);
+  container.innerHTML = `
+    <div class="detail-pills">${pills(combo.lengths)}</div>
+    <div class="detail-badges">
+      <span class="badge accent">${k} 个小循环</span>
+      <span class="badge">涉及 ${moved} 块</span>
+      <span class="badge">${fixed.length} 块已归位</span>
+    </div>
+    <div class="detail-pct">${percentOf(combo.count)}<span>%</span></div>
+    <div class="detail-count">${fmt.format(combo.count)} / ${fmt.format(TOTAL)} 种排列 · 约分 ${fractionOf(combo.count)}</div>
+    <div class="divider"></div>
+    <div class="mini-title">
+      <span>示例排列 · 一行记法</span>
+      <span class="source">${example.fromUser ? "你给出的示例" : "构造示例 · 非唯一"}</span>
+    </div>
+    <div class="perm-grid">
+      ${example.oneLine
+        .map(
+          (value, index) =>
+            `<span class="pcell ${value === index + 1 ? "is-fixed" : ""}"><i>${index + 1}</i><b>${value}</b></span>`
+        )
+        .join("")}
+    </div>
+    <div class="cycle-list">${nontrivial
+      .map((cycle) => `<span class="cycle-chip">(${cycle.join(" ")})</span>`)
+      .join("")}</div>
+    ${
+      fixed.length
+        ? `<div class="fixed-note">固定点（长度 1，不计入）：<b>${fixed.join(" · ")}</b></div>`
+        : `<div class="fixed-note">无固定点 · 8 个棱块全部参与</div>`
+    }
+    <div class="detail-hint">上排数字是位置 i，下排数字是该位置上的棱块；暗色格表示已归位。示例不唯一。</div>
+  `;
+}
+
+function selectCombo(index) {
+  comboRows.forEach((row, rowIndex) => {
+    const active = rowIndex === index;
+    row.classList.toggle("is-active", active);
+    row.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  renderDetail(combos[index]);
+}
+
+function renderDonut() {
+  const svg = document.getElementById("donut");
+  const values = DATA.cycleCounts;
+  const sum = values.reduce((total, entry) => total + entry.count, 0);
+  const ns = "http://www.w3.org/2000/svg";
+
+  const track = document.createElementNS(ns, "circle");
+  track.setAttribute("cx", "100");
+  track.setAttribute("cy", "100");
+  track.setAttribute("r", "78");
+  track.setAttribute("class", "donut-track");
+  svg.appendChild(track);
+
+  let consumed = 0;
+  values.forEach(({ k, count }) => {
+    const share = (count / sum) * 100;
+    const segment = document.createElementNS(ns, "circle");
+    segment.setAttribute("cx", "100");
+    segment.setAttribute("cy", "100");
+    segment.setAttribute("r", "78");
+    segment.setAttribute("pathLength", "100");
+    segment.setAttribute("stroke-dasharray", `${share} ${100 - share}`);
+    segment.setAttribute("stroke-dashoffset", `${-consumed}`);
+    segment.setAttribute("transform", "rotate(-90 100 100)");
+    segment.setAttribute("class", `donut-seg k${k}`);
+    svg.appendChild(segment);
+    consumed += share;
+  });
+
+  const average = values.reduce((total, entry) => total + entry.k * entry.count, 0) / sum;
+  document.getElementById("donutAvg").textContent = average.toFixed(4);
+
+  const legend = document.getElementById("donutLegend");
+  values.forEach(({ k, count }) => {
+    const item = document.createElement("li");
+    item.innerHTML = `
+      <span class="dot k${k}"></span>
+      <span class="lg-main"><b>${k === 0 ? "0 个 · 恒等" : `${k} 个`}</b><small>${fmt.format(count)} 种</small></span>
+      <span class="lg-pct">${percentWithUnit(count)}</span>
+    `;
+    legend.appendChild(item);
+  });
+}
+
+function renderMovedChart() {
+  const root = document.getElementById("movedChart");
+  const values = DATA.movedCounts;
+  const max = Math.max(...values.map((entry) => entry.count));
+  const plotHeight = 150;
+
+  values.forEach(({ m, count }) => {
+    const barHeight = Math.max(2, (count / max) * (plotHeight - 22));
+    const raw = (count / TOTAL) * 100;
+    const digits = raw >= 1 ? 2 : raw >= 0.1 ? 3 : 4;
+    const column = document.createElement("div");
+    column.className = "mcol";
+    column.setAttribute("role", "img");
+    column.setAttribute(
+      "aria-label",
+      `未归位棱块数 ${m}，${fmt.format(count)} 种排列，概率 ${percentWithUnit(count)}`
+    );
+    column.title = `m = ${m} · ${fmt.format(count)} 种 · ${percentWithUnit(count)}`;
+    column.innerHTML = `
+      <div class="mplot">
+        <div class="mbar" style="height:${barHeight}px"></div>
+        <div class="mval" style="bottom:${barHeight + 7}px">${raw.toFixed(digits)}<span class="sign">%</span></div>
+      </div>
+      <div class="mcat">${m}</div>
+      <div class="mcnt">${fmt.format(count)}</div>
+    `;
+    root.appendChild(column);
+  });
+}
+
+const themeToggle = document.getElementById("themeToggle");
+const themeColorMeta = document.getElementById("themeColor");
+
+function syncThemeUI() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  themeToggle.setAttribute("aria-checked", String(dark));
+  themeToggle.title = dark ? "切换到浅色主题" : "切换到深色主题";
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute("content", dark ? "#06080f" : "#f6f8fc");
+  }
+}
+
+themeToggle.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem("disjoint-circle-theme", next);
+  } catch (error) {
+    // localStorage 不可用时只切换当前页面
+  }
+  syncThemeUI();
+});
+
+syncThemeUI();
+renderKpis();
+renderComboLegend();
+renderComboChart();
+renderDonut();
+renderMovedChart();
+</script>
+</body>
+</html>
